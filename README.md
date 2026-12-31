@@ -23,9 +23,9 @@ cd web/modules/contrib/backlit
 
 ## How it works
 
-Backlit ships a pre-compiled Go binary that embeds a WASM module. Inside that WASM module: [QuickJS](https://bellard.org/quickjs/) running [`@lit-labs/ssr`](https://www.npmjs.com/package/@lit-labs/ssr). On startup, the binary bundles your component source files (JS or TS) with esbuild, evaluates the bundle inside QuickJS, and registers your custom elements.
+Backlit ships a pre-compiled, statically-linked Go binary. Inside it: [QuickJS](https://bellard.org/quickjs/) running [`@lit-labs/ssr`](https://www.npmjs.com/package/@lit-labs/ssr). Since lit-ssr v0.6.0 the engine is pure Go end to end: no WASM artifacts, no Javy toolchain, nothing to install besides the binary itself. On startup, it bundles your component source files (JS or TS) with esbuild, evaluates the bundle inside QuickJS, and registers your custom elements. Components may use top-level await; a worker init that never settles times out with a clear error instead of hanging.
 
-When Drupal finishes rendering a page, Backlit's `SsrResponseSubscriber` intercepts the response, pipes the HTML through the binary's stdin, and reads Declarative Shadow DOM enhanced HTML from stdout. The binary uses a NUL-delimited read-loop protocol, so the WASM instance and your component definitions stay warm across renders.
+When Drupal finishes rendering a page, Backlit's `SsrResponseSubscriber` intercepts the response, pipes the HTML through the binary's stdin, and reads Declarative Shadow DOM enhanced HTML from stdout. The binary uses a NUL-delimited read-loop protocol, so the engine instances and your component definitions stay warm across renders. If your servers are running so hot that adding a new moving part terrifies you: there is no new part. Same single binary, now with even less inside it.
 
 ```
 First render:  ~350ms  (WASM cold start -- paid once per PHP-FPM worker)

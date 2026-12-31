@@ -1,1 +1,7 @@
 bin/
+/vendor/
+/composer.lock
+/composer.phar
+/package.json
+/package-lock.json
+/.phpunit.result.cache
