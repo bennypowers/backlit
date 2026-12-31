@@ -25,7 +25,13 @@ function backlit_entity_view_alter(array &$build, EntityInterface $entity, Entit
   }
 
   $config = \Drupal::config('backlit.settings');
-  CacheableMetadata::createFromObject($config)->applyTo($build);
+  // Merge the config's cacheability into the build. CacheableMetadata::
+  // applyTo() overwrites #cache keys, which would clobber contexts that
+  // other hooks and render elements have already accumulated (breaking
+  // page-level variation caches). merge() preserves them.
+  CacheableMetadata::createFromRenderArray($build)
+    ->merge(CacheableMetadata::createFromObject($config))
+    ->applyTo($build);
 
   if ($config->get('render_mode') !== 'post_render') {
     return;
