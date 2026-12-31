@@ -14,6 +14,10 @@ use Drupal\Core\Entity\Display\EntityViewDisplayInterface;
 use Drupal\node\NodeInterface;
 use PHPUnit\Framework\TestCase;
 
+// The hook under test lives in backlit.module, which Drupal's test
+// bootstrap does not load for unit tests of an uninstalled module.
+require_once __DIR__ . '/../../../backlit.module';
+
 /**
  * Pins the cache-metadata merge in backlit_entity_view_alter().
  *
