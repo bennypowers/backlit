@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Drupal\Tests\backlit\Unit;
 
+use Drupal\Core\Cache\Cache;
 use Drupal\Core\Cache\CacheableMetadata;
 use Drupal\Core\Config\ConfigFactoryInterface;
 use Drupal\Core\Config\ImmutableConfig;
@@ -48,7 +49,7 @@ class EntityViewAlterCacheMetadataTest extends TestCase {
     );
     $config->method('getCacheContexts')->willReturn([]);
     $config->method('getCacheTags')->willReturn($cacheTags);
-    $config->method('getCacheMaxAge')->willReturn(CacheableMetadata::PERMANENT);
+    $config->method('getCacheMaxAge')->willReturn(Cache::PERMANENT);
     return $config;
   }
 
@@ -105,7 +106,7 @@ class EntityViewAlterCacheMetadataTest extends TestCase {
     foreach (['response', 'post_render', 'bogus_mode'] as $mode) {
       $this->setUpContainer($this->mockConfig(['render_mode' => $mode]));
 
-      $build = ['#cache' => ['contexts' => ['url.site'], 'tags' => [], 'max-age' => CacheableMetadata::PERMANENT]];
+      $build = ['#cache' => ['contexts' => ['url.site'], 'tags' => [], 'max-age' => Cache::PERMANENT]];
       backlit_entity_view_alter($build, $this->createMock(NodeInterface::class), $this->createMock(EntityViewDisplayInterface::class));
 
       $this->assertContains('config:backlit.settings', $build['#cache']['tags'], "Config tag must land in render_mode=$mode");
