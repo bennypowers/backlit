@@ -85,14 +85,18 @@ Components stay registered across renders -- the binary bundles and evaluates yo
 
 If you prefer to bundle components yourself, you can pass a pre-built JS bundle via `$settings['backlit']['bundle']` in `settings.php`. The binary will skip esbuild and evaluate the bundle directly.
 
+### Minifying shadow roots
+
+Set `minify: true` in the Backlit settings (admin/config/system/backlit or `$config['backlit.settings']['minify'] = TRUE`) to strip CSS comments from `<style>` blocks and non-Lit HTML comments from inside shadow roots. Lit hydration markers (`<!--lit-part ...-->`, `<!--lit-node ...-->`) are always preserved, and content outside shadow roots is never modified. Off by default; character-level scanning, no regular expressions.
+
 ## Performance
 
 | Metric | Value |
 |---|---|
-| Cold start | ~350ms (once per PHP-FPM worker) |
-| Warm render | ~0.32ms |
-| Binary size | ~9 MB (statically linked, no dependencies) |
-| Memory | ~20 MB per WASM instance |
+| Cold start | ~205ms pool init (measured on a 2-vCPU CI runner) |
+| Warm render | ~0.8ms |
+| Binary size | ~17 MB full, ~15 MB slim qjs-only build |
+| Memory | One QuickJS engine instance per worker |
 | Dependencies | Zero. The binary is the dependency. |
 
 For comparison, the [previous approach](https://bennypowers.dev/posts/drupal-lit-ssr/) required a Node.js container, HTTP round-trips, and ~50ms per render. The drop has moved.

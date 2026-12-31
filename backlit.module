@@ -14,10 +14,16 @@ use Drupal\node\NodeInterface;
 /**
  * Implements hook_entity_view_alter().
  *
- * When render_mode is 'post_render', attaches a #post_render callback
- * to node render arrays for enabled bundles. The callback pipes the
- * rendered HTML through the lit-ssr binary to inject Declarative
- * Shadow DOM. The result is cached by Drupal's render cache.
+ * Merges the backlit.settings config cacheability (the
+ * config:backlit.settings tag) into the build's #cache metadata for
+ * every node build, preserving contexts accumulated by earlier hooks
+ * and render elements.
+ *
+ * When render_mode is 'post_render', additionally attaches a
+ * #post_render callback to node render arrays for enabled bundles.
+ * The callback pipes the rendered HTML through the lit-ssr binary to
+ * inject Declarative Shadow DOM. The result is cached by Drupal's
+ * render cache.
  */
 function backlit_entity_view_alter(array &$build, EntityInterface $entity, EntityViewDisplayInterface $display): void {
   if (!$entity instanceof NodeInterface) {
@@ -25,7 +31,17 @@ function backlit_entity_view_alter(array &$build, EntityInterface $entity, Entit
   }
 
   $config = \Drupal::config('backlit.settings');
-  CacheableMetadata::createFromObject($config)->applyTo($build);
+  // Merge the config's cacheability into the build. CacheableMetadata::
+  // applyTo() overwrites #cache keys, which would clobber contexts that
+  // other hooks and render elements have already accumulated. The
+  // corrupted cache entries then fail the variation cache's consistency
+  // check (LogicException: "The complete set of cache contexts ... must
+  // contain all of the initial cache contexts") and 500 every cached
+  // page rendering a node. merge() preserves them. This runs before the
+  // early returns because the config is read in every render mode.
+  CacheableMetadata::createFromRenderArray($build)
+    ->merge(CacheableMetadata::createFromObject($config))
+    ->applyTo($build);
 
   if ($config->get('render_mode') !== 'post_render') {
     return;
