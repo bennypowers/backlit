@@ -41,6 +41,13 @@ jobs:
           composer create-project drupal/recommended-project:${{ matrix.drupal-version }} drupal --no-interaction --no-install
           cd drupal
           composer config minimum-stability dev
+          # Every masterminds/html5 release is currently blocked by Packagist
+          # security advisories, which makes Drupal 11.x unresolvable under
+          # Composer 2.9's default audit policy. Pinning Drupal does not help
+          # (the whole 2.x range is affected). This is a throwaway CI project,
+          # so advisory blocking is disabled rather than ignoring each ID.
+          # Revisit when an unblocked masterminds/html5 is released.
+          composer config audit.block-insecure false
           composer config repositories.backlit path ../backlit
           composer require bennypowers/backlit:@dev drupal/core-dev:${{ matrix.drupal-version }} -W --no-interaction
 
